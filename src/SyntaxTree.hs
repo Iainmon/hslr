@@ -11,7 +11,7 @@ import RoseTree
 data Type = Void | Int | Float | Bool | Vector2 | Vector3 | Vector4 deriving (Eq,Ord)
 
 -- data CallType = Unary (SyntaxTree) | Binary (SyntaxTree,SyntaxTree) | Trinary (SyntaxTree,SyntaxTree,SyntaxTree) deriving (Eq, Ord)
-data AST = Call String [SyntaxTree] | Id String deriving (Ord)
+data AST = Call String [SyntaxTree] | Id String deriving (Eq, Ord)
 -- data TypeableAST t = Call String [SyntaxTree] | Id String deriving (Eq,Ord)
 -- type AST = TypeableAST Type
 
@@ -24,7 +24,10 @@ type Function = Routine
 data SyntaxTree = 
      Node Type AST
     | Imparitive [SyntaxTree] SyntaxTree
-    | Assignment Type String SyntaxTree deriving (Eq)
+    | Assignment Type String SyntaxTree deriving (Eq, Ord)
+-- Eq and Ord are structural, so the optimizer's Map SyntaxTree Int only merges
+-- identical subtrees. (They used to compare by node count, which merged
+-- different subtrees of the same size.)
 
 -- data TypeableSyntaxTree t = Node t (TypeableAST t) | Imparitive [TypeableSyntaxTree t] (TypeableSyntaxTree t) | Assignment t String (TypeableSyntaxTree t) deriving (Eq)
 -- type SyntaxTree = TypeableSyntaxTree Type
@@ -54,18 +57,9 @@ instance Magnitude SyntaxTree where
     magnitude (Imparitive _ _)   = 0
     magnitude (Assignment _ _ _) = 0
 
-instance Ord SyntaxTree where
-    compare a b = compare (magnitude a) (magnitude b)
-
 pairEquality :: (Eq a) => (a,a) -> Bool
 pairEquality (a,b) = a == b
 
-
-instance Eq AST where
-    (==) (Call name args) (Call name' args') = (name == name') `and` (foldr and True $ map pairEquality $ zip args args')
-        where and = (&&)
-    (==) (Id name) (Id name') = name == name'
-    (==) _ _ = False
 
 class Accept a where
     preAccept :: (a -> a) -> a -> a

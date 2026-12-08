@@ -5,7 +5,7 @@ import Data.List as List
 import Data.Foldable
 
 -- data TypedSyntaxNode t = Node t String deriving (Eq,Show)
-data RoseTree a = Leaf a | Branch a [RoseTree a] deriving (Show,Traversable) -- Traversable is needed for Foldable
+data RoseTree a = Leaf a | Branch a [RoseTree a] deriving (Show,Eq,Ord,Traversable) -- Traversable is needed for Foldable
 
 root :: RoseTree a -> a
 root (Branch a _) = a
@@ -34,14 +34,6 @@ instance Magnitude (RoseTree a) where
     magnitude = (+) 1 . foldl' (+) 0 . map magnitude . kinder
 
 
-instance Eq a => Eq (RoseTree a) where
-    (==) (Branch a as) (Branch b bs) = (a == b) `and` (as == bs)
-        where and = (&&)
-    (==) (Leaf a) (Leaf b) = a == b
-    (==) _ _ = False
-
-instance Eq a => Ord (RoseTree a) where
-    compare a b = compare (magnitude a) (magnitude b)
 
 -- class RussianDollFunctor f where
 --     hmap :: (a -> b)

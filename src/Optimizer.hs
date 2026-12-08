@@ -82,7 +82,8 @@ deflateTerms terms syntaxTree = (deflatedSyntaxTree,deflated)
 
 -- findRepetativeSubTrees ast = sort $ subtreesToOptimize occurances
 --     where occurances = M.toList $ invertHashMap $ invertHashMap $ countSubTrees' ast
-findRepetativeSubTrees = sort . repetativeSubTrees
+-- Smallest subtrees first, so larger cached terms can refer to smaller ones.
+findRepetativeSubTrees = List.sortOn magnitude . repetativeSubTrees
 
 optimize' ast = deflateTerms (findRepetativeSubTrees ast) ast
 
