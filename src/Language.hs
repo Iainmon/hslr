@@ -48,7 +48,7 @@ instance Num SyntaxTree where
     (+) (Node lhsType lhs) (Node rhsType rhs) = Node (precidence lhsType rhsType) $ Call "add" [Node lhsType lhs, Node rhsType rhs]
     (-) (Node lhsType lhs) (Node rhsType rhs) = Node (precidence lhsType rhsType) $ Call "sub" [Node lhsType lhs, Node rhsType rhs]
     abs (Node type' node) = Node type' $ Call "abs" [ Node type' node ]
-    signum = id
+    signum (Node type' node) = Node type' $ Call "sign" [ Node type' node ]
     fromInteger n = syntaxNode n
 
 instance Fractional SyntaxTree where
