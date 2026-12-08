@@ -104,9 +104,10 @@ cachedOperationAssignments taggedSubTrees = map makeAssignment taggedSubTrees wh
 
 hexShow n = printf "0x%x" n
 
--- Use abstract algebra to work this, rather than just defining cases
-
-commOps = ["mul", "add", "sub"]
+-- Flattening regroups AND reorders operands (non-matching children are moved
+-- to the front), so it is only sound for operators that are both associative
+-- and commutative. "sub" is neither: (x - y) - z must not become z - x - y.
+commOps = ["mul", "add"]
 
 callerArguments :: SyntaxTree -> [SyntaxTree]
 callerArguments (Node _ (Call _ args)) = args
